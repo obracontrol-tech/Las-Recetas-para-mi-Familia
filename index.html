@@ -229,7 +229,7 @@ textarea.inp{min-height:90px;resize:vertical}
 <button class="vbtn" id="vbtn" aria-label="Oye Cocina"><i>🎙</i><b>Oye Cocina</b></button>
 <script>
 'use strict';
-const VERSION='1.2.4';
+const VERSION='1.2.5';
 
 /* ============ ILUSTRACIONES (dibujos propios en SVG) ============ */
 const ILU={
@@ -643,10 +643,15 @@ function viewShop(){
 function viewMore(){
  setNav('more');
  app.innerHTML=`<div class="wrap"><header class="banner small" style="${photoBg('more')}"><div class="kick">Ajustes</div><h1>Más <em>opciones</em></h1></header>
+ <div class="box"><h2>🔄 Versión de la app</h2>
+  <p style="margin:0 0 10px">Tienes instalada la <b>versión ${VERSION}</b>. <span id="vState" style="color:var(--ink2)"></span></p>
+  <button class="btn" id="mUpd">🔄 Buscar y actualizar</button>
+  <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;color:var(--terra)">Novedades de cada versión</summary>
+  <ul style="padding-left:18px;color:var(--ink2);margin:10px 0 0">${CHANGELOG.map(([v,t])=>`<li style="margin-bottom:6px"><b>${v}</b> · ${t}</li>`).join('')}</ul></details></div>
+ <div class="box"><h2>📲 Pasar recetas entre el PC y el móvil</h2><p class="hint">Cada aparato guarda sus propias recetas. Para pasarlas: en el aparato que las tiene toca <b>Enviar recetas</b> (o Descargar en el PC), y en el otro toca <b>Cargar recetas</b> y elige ese archivo. Las que ya existan se actualizan, sin duplicarse.</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="mShare">📤 Enviar recetas</button><button class="btn sec" id="mExp">⬇ Descargar archivo</button><button class="btn sec" id="mImp">⬆ Cargar recetas</button></div><input type="file" id="mFile" accept=".json,application/json" hidden></div>
  <div class="box"><h2>🎙 Oye Cocina</h2><p class="hint">Toca el botón <b>Oye Cocina</b> y habla con la app sin tocar el móvil con las manos manchadas. Empieza siempre con «Oye Cocina…». En el modo cocina basta con decir «siguiente», «repite», «empieza» o «pausa».</p>
   <ul style="margin:0;padding-left:20px;color:var(--ink2);line-height:1.8">${VOICE_HELP.map(x=>`<li>«${x}»</li>`).join('')}</ul></div>
- <div class="box"><h2>Copia de seguridad</h2><p class="hint">Guarda todas las recetas en un archivo para pasarlas a otro móvil o a otro familiar.</p>
-  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="mExp">⬇ Descargar copia</button><button class="btn sec" id="mImp">⬆ Cargar copia</button></div><input type="file" id="mFile" accept=".json,application/json" hidden></div>
  <div class="box"><h2>Cómo traer recetas de las redes</h2><ol style="margin:0;padding-left:20px;color:var(--ink2)">
   <li>En Instagram, TikTok o Facebook abre la publicación de la receta.</li>
   <li>Mantén pulsado el texto de la descripción y elige <b>Copiar</b>.</li>
@@ -658,7 +663,11 @@ function viewMore(){
  <div class="foot">Las Recetas para mi Familia · versión ${VERSION}<br>${DB.recipes.length} recetas guardadas en este dispositivo</div></div>`;
  $('#mExp').onclick=()=>{const b=new Blob([JSON.stringify({app:'lrf',version:VERSION,date:new Date().toISOString(),recipes:DB.recipes},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='recetas-familia-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);};
  $('#mImp').onclick=()=>$('#mFile').click();
- $('#mFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);const rs=d.recipes||[];let n=0;rs.forEach(r=>{if(!r.title||!Array.isArray(r.ings)||!Array.isArray(r.steps))return;if(DB.recipes.some(x=>x.id===r.id))r.id=uid();DB.recipes.push(r);n++;});save();toast(n+' recetas cargadas');}catch(err){toast('El archivo no es válido');}});};
+ $('#mShare').onclick=async()=>{const name='recetas-familia-'+new Date().toISOString().slice(0,10)+'.json';const file=new File([JSON.stringify({app:'lrf',version:VERSION,date:new Date().toISOString(),recipes:DB.recipes})],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Recetas de la familia',text:'Abre «Las Recetas para mi Familia» → Más → Cargar recetas y elige este archivo.'});}catch(e){}}else $('#mExp').click();};
+ $('#mUpd').onclick=()=>checkUpdate(true);
+ checkUpdate(false);
+ $('#mFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);const rs=d.recipes||[];let n=0;let nu=0;rs.forEach(r=>{if(!r.title||!Array.isArray(r.ings)||!Array.isArray(r.steps))return;let k=DB.recipes.findIndex(x=>x.id===r.id);if(k<0)k=DB.recipes.findIndex(x=>norm(x.title)===norm(r.title));if(k>=0){DB.recipes[k]=r;nu++;}else{DB.recipes.push(r);n++;}});save();toast(n+' recetas nuevas, '+nu+' actualizadas');}catch(err){toast('El archivo no es válido');}});};
  $('#mSeed').onclick=()=>{SEED.forEach(s=>{if(!DB.recipes.some(r=>r.title===s.title))DB.recipes.push(mkRecipe(s));});save();toast('Recetas de ejemplo añadidas');};
 }
 
@@ -751,6 +760,37 @@ function gTimer(m){gTimerStop();GT.end=Date.now()+m*60000;const d=document.creat
  GT.iv=setInterval(()=>{const l=Math.round((GT.end-Date.now())/1000);const e=$('#gtT');if(e)e.textContent=mmss(l);if(l<=0){clearInterval(GT.iv);$('#gt')?.classList.add('done');alarm();setTimeout(()=>say('¡Temporizador terminado!'),1200);}},1000);}
 function gTimerStop(){clearInterval(GT.iv);GT.end=0;$('#gt')?.remove();}
 
+/* ============ VERSIONES Y ACTUALIZACIÓN ============ */
+const CHANGELOG=[
+ ['1.2.5','Versión visible y botón para actualizar. Pasar recetas entre PC y móvil sin duplicados.'],
+ ['1.2.4','Foto de fondo propia en Postres.'],
+ ['1.2.3','Foto de fondo propia en Primeros.'],
+ ['1.2.2','Foto de fondo propia en Entrantes y tapas.'],
+ ['1.2.1','El importador entiende «6–8 dientes», sal y pimienta al gusto y el apartado de tiempos.'],
+ ['1.2.0','Fondos con fotos de cocina y control por voz «Oye Cocina».'],
+ ['1.1.0','Tres categorías: Entrantes y tapas, Primeros y Postres.'],
+ ['1.0.0','Primera versión: recetario, importar de redes, raciones, tiempos, modo cocina, presentación y lista de la compra.']
+];
+const vNum=v=>String(v).split('.').map(n=>+n||0).reduce((a,n)=>a*1000+n,0);
+async function checkUpdate(manual){
+ const st=$('#vState');
+ try{
+  if(manual&&st)st.textContent='Comprobando…';
+  const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const d=await r.json();
+  if(vNum(d.version)>vNum(VERSION)){
+   if(st)st.innerHTML='Hay una versión nueva: <b>'+d.version+'</b>.';
+   if(manual)doUpdate();else showUpdBanner(d.version);
+  }else{if(st)st.textContent='Es la última.';if(manual)toast('Ya tienes la última versión ('+VERSION+')');}
+ }catch(e){if(st)st.textContent='';if(manual)toast('Sin conexión: no se puede comprobar ahora');}
+}
+function showUpdBanner(v){if($('#updBan'))return;const d=document.createElement('div');d.id='updBan';d.className='toast';d.style.cssText='bottom:auto;top:calc(12px + env(safe-area-inset-top));display:flex;gap:10px;align-items:center;cursor:pointer';d.innerHTML='✨ Nueva versión '+v+' <b style="background:#fff;color:var(--ink);border-radius:999px;padding:4px 12px">Actualizar</b>';d.onclick=doUpdate;document.body.appendChild(d);}
+async function doUpdate(){
+ toast('Actualizando… tus recetas no se tocan');
+ try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}catch(e){}
+ try{const rs=await navigator.serviceWorker?.getRegistrations();if(rs)await Promise.all(rs.map(r=>r.update().catch(()=>{})));}catch(e){}
+ setTimeout(()=>location.replace(location.pathname+'?v='+Date.now()+location.hash),700);
+}
+
 /* ============ RUTAS ============ */
 function route(){
  if(cook)endCook();if(show)endShow();document.querySelectorAll('.modal').forEach(m=>m.remove());
@@ -779,6 +819,8 @@ window.addEventListener('hashchange',route);
  route();
  if(sharedText||sharedUrl){history.replaceState(null,'',location.pathname+location.hash);openAdd({text:sharedText,url:sharedUrl});}
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ setTimeout(()=>checkUpdate(false),2500);
+ if(location.search.includes('v='))history.replaceState(null,'',location.pathname+location.hash);
 })();
 </script>
 </body>

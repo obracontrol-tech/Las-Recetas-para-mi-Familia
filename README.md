@@ -1,4 +1,4 @@
-# Las Recetas para mi Familia · v1.2.4
+# Las Recetas para mi Familia · v1.2.5
 
 PWA (HTML/CSS/JS sin frameworks) para guardar el recetario familiar.
 
@@ -13,3 +13,5 @@ PWA (HTML/CSS/JS sin frameworks) para guardar el recetario familiar.
 - Funciona sin conexión; copia de seguridad en archivo
 
 Publicar: subir todos los archivos a la raíz del repositorio y activar GitHub Pages (Settings → Pages → rama main).
+
+Al publicar una versión nueva, cambiar VERSION en index.html, el nombre de CACHE en sw.js y version.json.

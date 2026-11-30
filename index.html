@@ -229,7 +229,7 @@ textarea.inp{min-height:90px;resize:vertical}
 <button class="vbtn" id="vbtn" aria-label="Oye Cocina"><i>🎙</i><b>Oye Cocina</b></button>
 <script>
 'use strict';
-const VERSION='1.2.2';
+const VERSION='1.2.3';
 
 /* ============ ILUSTRACIONES (dibujos propios en SVG) ============ */
 const ILU={
@@ -252,7 +252,7 @@ const OLDCAT={sopas:'primeros',arroces:'primeros',carnes:'primeros',pescados:'pr
 const catOf=id=>CATS.find(c=>c.id===id)||CATS[0];
 const ilu=(id,cls='')=>{const c=CATS.find(x=>x.id===id);const k=c?c.ic:id;return `<svg class="${cls}" viewBox="0 0 120 120" aria-hidden="true">${ILU[k]||ILU.tapas}</svg>`;};
 const PH=id=>typeof id==='string'?id:`https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=1280`;
-const PHOTOS={home:33955606,tapas:'fondo-tapas.jpg',primeros:12673645,postres:10397050,cook:3722212,show:3768169,shop:20943934,more:3768169};
+const PHOTOS={home:33955606,tapas:'fondo-tapas.jpg',primeros:'fondo-primeros.jpg',postres:10397050,cook:3722212,show:3768169,shop:20943934,more:3768169};
 const photoBg=k=>`background:#3a2c24 url('${PH(PHOTOS[k]||PHOTOS.home)}') center/cover no-repeat`;
 const badge=(cat,cls='')=>`<div class="badge ${cls}" style="background:${catOf(cat).c}">${ilu(cat)}</div>`;
 const bgOf=id=>{const c=catOf(id).c;return `background:radial-gradient(circle at 50% 45%,#fffdf9 0%,${c} 70%)`;};

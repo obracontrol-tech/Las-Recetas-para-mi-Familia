@@ -1,4 +1,4 @@
-# Las Recetas para mi Familia · v1.2.3
+# Las Recetas para mi Familia · v1.2.4
 
 PWA (HTML/CSS/JS sin frameworks) para guardar el recetario familiar.
 

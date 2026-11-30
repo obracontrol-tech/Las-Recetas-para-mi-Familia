@@ -1,6 +1,6 @@
 // Las Recetas para mi Familia — funcionamiento sin conexión
-const CACHE='lrf-v1.2.3';
-const SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./fondo-tapas.jpg','./fondo-primeros.jpg'];
+const CACHE='lrf-v1.2.4';
+const SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./fondo-tapas.jpg','./fondo-primeros.jpg','./fondo-postres.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{

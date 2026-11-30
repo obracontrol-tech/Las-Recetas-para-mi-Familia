@@ -44,12 +44,12 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;margin:0}
 .search input:focus{border-color:var(--terra)}
 .search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);opacity:.5}
 /* categorías */
-.cats{display:flex;gap:12px;overflow-x:auto;padding:8px 2px 14px;scrollbar-width:none}
+.cats{display:flex;gap:18px;justify-content:center;padding:10px 2px 16px}
 .cats::-webkit-scrollbar{display:none}
-.cat{flex:0 0 auto;width:92px;text-align:center;border:0;background:none;padding:0}
-.cat .ic{width:76px;height:76px;margin:0 auto;border-radius:50%;display:grid;place-items:center;box-shadow:var(--sh);border:3px solid transparent;transition:.2s}
-.cat .ic svg{width:60px;height:60px}
-.cat span{display:block;font-size:12.5px;margin-top:6px;color:var(--ink2);line-height:1.2}
+.cat{flex:0 1 110px;text-align:center;border:0;background:none;padding:0}
+.cat .ic{width:92px;height:92px;margin:0 auto;border-radius:50%;display:grid;place-items:center;box-shadow:var(--sh);border:3px solid transparent;transition:.2s}
+.cat .ic svg{width:72px;height:72px}
+.cat span{display:block;font-size:14.5px;font-family:var(--serif);font-weight:600;margin-top:6px;color:var(--ink2);line-height:1.2}
 .cat.on .ic{border-color:var(--terra);transform:translateY(-2px)}
 .cat.on span{color:var(--terra);font-weight:700}
 .sectitle{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 10px}
@@ -196,7 +196,7 @@ textarea.inp{min-height:90px;resize:vertical}
 
 <script>
 'use strict';
-const VERSION='1.0.0';
+const VERSION='1.1.0';
 
 /* ============ ILUSTRACIONES (dibujos propios en SVG) ============ */
 const ILU={
@@ -211,18 +211,13 @@ panes:`<path d="M20 80 Q20 46 60 46 Q100 46 100 80 Q100 92 88 92 L32 92 Q20 92 2
 salsas:`<rect x="38" y="24" width="44" height="12" rx="4" fill="#9E4129"/><rect x="40" y="34" width="40" height="6" fill="#D9C7AF"/><path d="M36 42 h48 a6 6 0 0 1 6 6 v38 a12 12 0 0 1 -12 12 h-36 a12 12 0 0 1 -12 -12 v-38 a6 6 0 0 1 6 -6z" fill="#EFE5D6" stroke="#D9C7AF" stroke-width="2"/><path d="M34 56 h52 v30 a10 10 0 0 1 -10 10 h-32 a10 10 0 0 1 -10 -10z" fill="#C0583A"/><rect x="44" y="64" width="32" height="18" rx="3" fill="#FFFDF9"/><path d="M50 71 h20 M52 76 h16" stroke="#C0583A" stroke-width="2" stroke-linecap="round"/><path d="M92 60 q10 -4 12 4 q-8 2 -12 -4z" fill="#6B8E23"/>`
 };
 const CATS=[
- {id:'tapas',n:'Entrantes y tapas',c:'#F6E7C8'},
- {id:'sopas',n:'Sopas y cremas',c:'#F4D9CF'},
- {id:'arroces',n:'Arroces y pastas',c:'#F7E3B5'},
- {id:'carnes',n:'Carnes',c:'#F1D5C2'},
- {id:'pescados',n:'Pescados y mariscos',c:'#D8E6EC'},
- {id:'verduras',n:'Verduras y legumbres',c:'#E2EAD0'},
- {id:'postres',n:'Postres y dulces',c:'#F5DDE0'},
- {id:'panes',n:'Panes y masas',c:'#EFE0CC'},
- {id:'salsas',n:'Salsas y guarniciones',c:'#F3E3D3'}
+ {id:'tapas',n:'Entrantes y tapas',c:'#F6E7C8',ic:'tapas'},
+ {id:'primeros',n:'Primeros',c:'#F4D9CF',ic:'sopas'},
+ {id:'postres',n:'Postres',c:'#F5DDE0',ic:'postres'}
 ];
+const OLDCAT={sopas:'primeros',arroces:'primeros',carnes:'primeros',pescados:'primeros',verduras:'primeros',panes:'tapas',salsas:'tapas'};
 const catOf=id=>CATS.find(c=>c.id===id)||CATS[0];
-const ilu=(id,cls='')=>`<svg class="${cls}" viewBox="0 0 120 120" aria-hidden="true">${ILU[id]||ILU.tapas}</svg>`;
+const ilu=(id,cls='')=>{const c=CATS.find(x=>x.id===id);const k=c?c.ic:id;return `<svg class="${cls}" viewBox="0 0 120 120" aria-hidden="true">${ILU[k]||ILU.tapas}</svg>`;};
 const bgOf=id=>{const c=catOf(id).c;return `background:radial-gradient(circle at 50% 45%,#fffdf9 0%,${c} 70%)`;};
 
 /* ============ RECETAS DE EJEMPLO ============ */
@@ -231,19 +226,19 @@ const SEED=[
   ings:[[700,'g','patatas'],[5,'','huevos'],[1,'','cebolla'],[250,'ml','aceite de oliva virgen extra'],[null,'al gusto','sal']],
   steps:[['Pela las patatas, córtalas en láminas finas y pica la cebolla.',10],['Pon patata y cebolla en una sartén con el aceite a fuego medio-bajo, que se hagan despacio hasta quedar tiernas pero sin dorarse.',20],['Escúrrelas bien. El aceite se guarda para otras recetas.',2],['Bate los huevos con sal, mézclalos con las patatas y deja que reposen para que se empapen.',5],['Cuaja en la sartén con una cucharada de aceite, dale la vuelta con un plato y termina por el otro lado.',6]],
   notes:'Si os gusta jugosa, menos tiempo de cuajado en el último paso.'},
- {title:'Gazpacho andaluz',cat:'sopas',who:'Receta de la familia',servings:4,
+ {title:'Gazpacho andaluz',cat:'primeros',who:'Receta de la familia',servings:4,
   ings:[[1,'kg','tomates maduros'],[1,'','pimiento verde'],[0.5,'','pepino'],[1,'diente','ajo'],[50,'g','pan del día anterior'],[80,'ml','aceite de oliva virgen extra'],[2,'cda','vinagre de Jerez'],[200,'ml','agua fría'],[null,'al gusto','sal']],
   steps:[['Lava las verduras y trocéalas. Pela el pepino y quita el germen al ajo.',8],['Remoja el pan en un poco de agua.',5],['Tritura todo y añade el aceite poco a poco hasta que quede fino y cremoso.',5],['Si lo quieres más fino, cuélalo. Prueba y ajusta sal y vinagre.',3],['Guárdalo en la nevera hasta que esté bien frío.',60]],
   notes:'Se sirve con picadillo de pepino, pimiento y pan tostado.'},
- {title:'Paella de pollo y verduras',cat:'arroces',who:'Receta de la familia',servings:4,
+ {title:'Paella de pollo y verduras',cat:'primeros',who:'Receta de la familia',servings:4,
   ings:[[400,'g','arroz bomba'],[600,'g','pollo troceado'],[200,'g','judía verde plana'],[100,'g','garrofón'],[150,'g','tomate rallado'],[1,'cdta','pimentón dulce'],[1,'pizca','azafrán'],[1.2,'l','caldo de pollo'],[60,'ml','aceite de oliva'],[null,'al gusto','sal']],
   steps:[['Dora bien el pollo con sal en la paella con el aceite.',12],['Añade la judía y el garrofón y sofríe.',6],['Incorpora el tomate y el pimentón, remueve sin que se queme.',3],['Vierte el caldo con el azafrán y deja hervir para que coja sabor.',15],['Reparte el arroz por toda la paella. Fuego fuerte y ya no se remueve.',10],['Baja a fuego medio-bajo hasta que se absorba el caldo.',8],['Apaga, tapa con un paño limpio y deja reposar.',5]],
   notes:'El socarrat sale subiendo el fuego al final un minuto, escuchando cómo cruje.'},
- {title:'Lentejas estofadas',cat:'verduras',who:'Receta de la familia',servings:4,
+ {title:'Lentejas estofadas',cat:'primeros',who:'Receta de la familia',servings:4,
   ings:[[300,'g','lentejas pardinas'],[2,'','zanahorias'],[1,'','patata'],[1,'','cebolla'],[0.5,'','pimiento rojo'],[2,'diente','ajo'],[1,'','chorizo (opcional)'],[1,'hoja','laurel'],[1,'cdta','pimentón dulce'],[3,'cda','aceite de oliva'],[1.5,'l','agua'],[null,'al gusto','sal']],
   steps:[['Haz un sofrito con el aceite, la cebolla, el pimiento, el ajo y la zanahoria picados.',10],['Añade el pimentón y las lentejas lavadas, y remueve un momento.',2],['Cubre con el agua, pon el laurel y el chorizo; cuando hierva, baja el fuego.',30],['Añade la patata en dados y sigue cociendo a fuego suave.',15],['Prueba de sal y deja reposar antes de servir.',5]],
   notes:'Están aún mejor al día siguiente.'},
- {title:'Merluza en salsa verde',cat:'pescados',who:'Receta de la familia',servings:4,
+ {title:'Merluza en salsa verde',cat:'primeros',who:'Receta de la familia',servings:4,
   ings:[[800,'g','merluza en rodajas'],[250,'g','almejas'],[3,'diente','ajo'],[1,'puñado','perejil fresco'],[1,'cda','harina'],[100,'ml','vino blanco'],[250,'ml','caldo de pescado'],[4,'cda','aceite de oliva'],[null,'al gusto','sal']],
   steps:[['Deja las almejas en agua con sal para que suelten la arena.',30],['En una cazuela, dora suavemente el ajo laminado en el aceite.',3],['Añade la harina y tuéstala un poco removiendo.',1],['Echa el vino, deja que se evapore el alcohol y añade el caldo.',4],['Pon la merluza con sal y mueve la cazuela en vaivén para que ligue la salsa.',6],['Añade las almejas y el perejil picado, hasta que se abran.',3]],
   notes:''},
@@ -268,7 +263,7 @@ function mkRecipe(s){return{id:uid(),title:s.title,cat:s.cat,who:s.who||'',servi
 async function load(){
  let d=null;try{d=await idb.get('db');}catch(e){}
  if(!d){try{d=JSON.parse(localStorage.getItem('lrf_db')||'null');}catch(e){}}
- if(d&&d.recipes){DB=d;}else{DB={recipes:SEED.map(mkRecipe),shop:[],v:1};save();}
+ if(d&&d.recipes){DB=d;let ch=false;DB.recipes.forEach(r=>{if(OLDCAT[r.cat]){r.cat=OLDCAT[r.cat];ch=true;}else if(!CATS.some(c=>c.id===r.cat)){r.cat='primeros';ch=true;}});if(ch)save();}else{DB={recipes:SEED.map(mkRecipe),shop:[],v:1};save();}
 }
 
 /* ============ UTILIDADES ============ */
@@ -337,7 +332,7 @@ function parseIng(line){
  return{q,u,n:rest.trim()||line};
 }
 function stepMin(t){let m=0;const h=t.match(/(\d+(?:[.,]\d+)?)\s*(h|hora|horas)\b/i);if(h)m+=parseFloat(h[1].replace(',','.'))*60;const mm=t.match(/(\d+)\s*(?:-|a)?\s*(\d+)?\s*(min|mins|minuto|minutos|')\b/i);if(mm)m+=+(mm[2]||mm[1]);return Math.round(m);}
-function guessCat(t){const s=t.toLowerCase();const map=[['postres',/arroz con leche|tarta|bizcocho|flan|galleta|crema catalana|natillas|helado|postre|brownie|cookie|mousse|chocolate|torrija/],['arroces',/arroz|paella|risotto|pasta|espagueti|macarr|lasaña|fideu|fideo|tallarin|noodle/],['sopas',/sopa|crema de|gazpacho|salmorejo|caldo|pur[eé]|potaje/],['pescados',/merluza|bacalao|salm[oó]n|at[uú]n|gamba|langostino|pulpo|calamar|mejill|almeja|pescado|dorada|lubina/],['carnes',/pollo|cerdo|ternera|carne|cordero|conejo|costilla|solomillo|hamburguesa|alb[oó]ndiga|lomo/],['verduras',/lenteja|garbanzo|alubia|verdura|ensalada|calabac|berenjena|espinaca|br[oó]coli|vegetal/],['panes',/pan\b|pizza|masa|empanada|focaccia|hojaldre|coca/],['salsas',/salsa|mayonesa|alioli|vinagreta|guarnici[oó]n|pesto|hummus/]];for(const[c,re]of map)if(re.test(s))return c;return 'tapas';}
+function guessCat(t){const s=t.toLowerCase();const map=[['postres',/arroz con leche|tarta|bizcocho|flan|galleta|crema catalana|natillas|helado|postre|brownie|cookie|mousse|chocolate|torrija/],['arroces',/arroz|paella|risotto|pasta|espagueti|macarr|lasaña|fideu|fideo|tallarin|noodle/],['sopas',/sopa|crema de|gazpacho|salmorejo|caldo|pur[eé]|potaje/],['pescados',/merluza|bacalao|salm[oó]n|at[uú]n|gamba|langostino|pulpo|calamar|mejill|almeja|pescado|dorada|lubina/],['carnes',/pollo|cerdo|ternera|carne|cordero|conejo|costilla|solomillo|hamburguesa|alb[oó]ndiga|lomo/],['verduras',/lenteja|garbanzo|alubia|verdura|ensalada|calabac|berenjena|espinaca|br[oó]coli|vegetal/],['panes',/pan\b|pizza|masa|empanada|focaccia|hojaldre|coca/],['salsas',/salsa|mayonesa|alioli|vinagreta|guarnici[oó]n|pesto|hummus/]];for(const[c,re]of map)if(re.test(s))return c==='postres'?'postres':(['panes','salsas'].includes(c)?'tapas':'primeros');return 'tapas';}
 function importText(text,url){
  const lines=text.split(/\r?\n/).map(l=>l.trim());
  let title='',mode=null;const ings=[],steps=[],notes=[];let servings=4;

@@ -1,8 +1,8 @@
-# Las Recetas para mi Familia · v1.0.0
+# Las Recetas para mi Familia · v1.1.0
 
 PWA (HTML/CSS/JS sin frameworks) para guardar el recetario familiar.
 
-- Recetas por categorías con ilustraciones propias
+- Recetas por categorías (Entrantes y tapas, Primeros, Postres) con ilustraciones propias
 - Importar recetas pegando el texto de Instagram, TikTok, Facebook o webs (y «Compartir» en Android)
 - Ajustar raciones (recalcula cantidades) y tiempos de cada paso
 - Modo cocina paso a paso con temporizador, alarma y lectura en voz alta

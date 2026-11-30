@@ -229,7 +229,7 @@ textarea.inp{min-height:90px;resize:vertical}
 <button class="vbtn" id="vbtn" aria-label="Oye Cocina"><i>🎙</i><b>Oye Cocina</b></button>
 <script>
 'use strict';
-const VERSION='1.2.0';
+const VERSION='1.2.1';
 
 /* ============ ILUSTRACIONES (dibujos propios en SVG) ============ */
 const ILU={
@@ -352,7 +352,8 @@ const UNITMAP=[[/^(kg|kgs|kilo|kilos|kilogramos?)$/,'kg'],[/^(g|gr|grs|gramos?)$
 const clean=s=>s.replace(/[\p{Extended_Pictographic}️‍]/gu,'').replace(/^[\s\-–—•·*✓✔►▶>→\d]+[.)]\s+/,m=>/\d/.test(m)&&/[.)]/.test(m)?'':m).replace(/^[\s\-–—•·*✓✔►▶>→]+/,'').trim();
 function parseQty(s){
  s=s.replace(/½/g,' 1/2').replace(/¼/g,' 1/4').replace(/¾/g,' 3/4').replace(/⅓/g,' 1/3').trim();
- let m=s.match(/^(\d+)\s+(\d+)\/(\d+)\s*(.*)$/);if(m)return[+m[1]+m[2]/m[3],m[4]];
+ let m=s.match(/^(\d+)\s*(?:-|–|—|a)\s*(\d+)\s+(.*)$/);if(m)return[Math.round((+m[1]+ +m[2])/2),m[3]];
+ m=s.match(/^(\d+)\s+(\d+)\/(\d+)\s*(.*)$/);if(m)return[+m[1]+m[2]/m[3],m[4]];
  m=s.match(/^(\d+)\/(\d+)\s*(.*)$/);if(m)return[m[1]/m[2],m[3]];
  m=s.match(/^(\d+(?:[.,]\d+)?)\s*(.*)$/);if(m)return[parseFloat(m[1].replace(',','.')),m[2]];
  m=s.match(/^(\p{L}+)\s+(.*)$/u);if(m&&NUMW[m[1].toLowerCase()]!=null)return[NUMW[m[1].toLowerCase()],m[2]];
@@ -366,9 +367,11 @@ function parseIng(line){
  rest=rest.replace(/^de\s+/i,'').replace(/^(del|de la)\s+/i,m=>m);
  if(/al gusto|c\/n|cantidad necesaria/i.test(rest)){rest=rest.replace(/,?\s*(al gusto|c\/n|cantidad necesaria)/i,'').trim();if(q==null)u='al gusto';}
  if(/^(una )?pizca/i.test(line)&&q==null){q=1;u='pizca';rest=rest.replace(/^(una )?pizca( de)?\s*/i,'');}
+ if(q==null&&!u&&/^(sal|pimienta|sal y pimienta)\b/i.test(rest))u='al gusto';
  return{q,u,n:rest.trim()||line};
 }
-function stepMin(t){let m=0;const h=t.match(/(\d+(?:[.,]\d+)?)\s*(h|hora|horas)\b/i);if(h)m+=parseFloat(h[1].replace(',','.'))*60;const mm=t.match(/(\d+)\s*(?:-|a)?\s*(\d+)?\s*(min|mins|minuto|minutos|')\b/i);if(mm)m+=+(mm[2]||mm[1]);return Math.round(m);}
+function stepMin(t){let m=0;const h=t.match(/(\d+(?:[.,]\d+)?)\s*(h|hora|horas)\b/i);if(h)m+=parseFloat(h[1].replace(',','.'))*60;const all=[...t.matchAll(/(\d+)\s*(?:-|a)?\s*(\d+)?\s*(min|mins|minuto|minutos|')(?![a-z])/gi)];const mm=all[all.length-1];if(mm)m+=+(mm[2]||mm[1]);return Math.round(m);}
+const stepTxt=t=>t.replace(/[\s(.,-]*\d+\s*(min|mins|minutos?)\)?\.?\s*$/i,'').trim()||t;
 function guessCat(t){const s=t.toLowerCase();const map=[['postres',/arroz con leche|tarta|bizcocho|flan|galleta|crema catalana|natillas|helado|postre|brownie|cookie|mousse|chocolate|torrija/],['arroces',/arroz|paella|risotto|pasta|espagueti|macarr|lasaña|fideu|fideo|tallarin|noodle/],['sopas',/sopa|crema de|gazpacho|salmorejo|caldo|pur[eé]|potaje/],['pescados',/merluza|bacalao|salm[oó]n|at[uú]n|gamba|langostino|pulpo|calamar|mejill|almeja|pescado|dorada|lubina/],['carnes',/pollo|cerdo|ternera|carne|cordero|conejo|costilla|solomillo|hamburguesa|alb[oó]ndiga|lomo/],['verduras',/lenteja|garbanzo|alubia|verdura|ensalada|calabac|berenjena|espinaca|br[oó]coli|vegetal/],['panes',/pan\b|pizza|masa|empanada|focaccia|hojaldre|coca/],['salsas',/salsa|mayonesa|alioli|vinagreta|guarnici[oó]n|pesto|hummus/]];for(const[c,re]of map)if(re.test(s))return c==='postres'?'postres':(['panes','salsas'].includes(c)?'tapas':'primeros');return 'tapas';}
 function importText(text,url){
  const lines=text.split(/\r?\n/).map(l=>l.trim());
@@ -379,13 +382,16 @@ function importText(text,url){
   let l=clean(raw.replace(/#\S+/g,'')).trim();if(!l)continue;
   const low=l.toLowerCase();
   const sv=low.match(/(\d+)\s*(personas|raciones|comensales|porciones)/);if(sv){servings=+sv[1];if(l.length<40)continue;}
-  if(/^ingredientes?\b/.test(low)){mode='i';continue;}
+  if(/^(tiempo|tiempos)( de la receta| total)?:?$/.test(low)){mode='x';continue;}
+  if(/^(preparaci[oó]n|cocinado|coccion|total|reposo|horno)\s*:\s*\d/.test(low)){continue;}
+  if(/^ingredientes?\b/.test(low)){mode='i';const tt=l.match(/^ingredientes?\s+(?:de la|del|de los|de las|de|para)\s+(.+)$/i);if(tt&&!title)title=tt[1].replace(/[:.]+$/,'');continue;}
   if(/^(preparaci[oó]n|elaboraci[oó]n|pasos|instrucciones|modo de (hacer|preparaci[oó]n)|c[oó]mo (se )?hace|procedimiento|receta:?$)/.test(low)){mode='s';continue;}
   if(/^(notas?|consejos?|truco|tips?)\b/.test(low)){mode='n';continue;}
   if(!title&&!mode){title=l.replace(/[:.!]+$/,'');continue;}
   if(mode==='i'){ings.push(parseIng(l));continue;}
-  if(mode==='s'){steps.push({t:l,m:stepMin(l)});continue;}
+  if(mode==='s'){steps.push({t:stepTxt(l),m:stepMin(l)});continue;}
   if(mode==='n'){notes.push(l);continue;}
+  if(mode==='x')continue;
   // sin encabezados: deducir
   if(/^(\d|½|¼|¾|un |una |medi|dos |tres |cuatro )/i.test(l)&&l.length<70)ings.push(parseIng(l));
   else if(l.length>25)steps.push({t:l,m:stepMin(l)});
